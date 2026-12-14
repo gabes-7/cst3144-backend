@@ -38,7 +38,11 @@ app.post("/orders", async function (request, response) {
 app.put("/lessons/:id", async function (request,response){
     try{
         const database = client.db("afterSchoolStudio")
-        const query = { id:Number(request.params.id) }
+        const id = Number(request.params.id);
+        if (!Number.isInteger(id) || id < 1) {
+            return response.status(400).json({ error: "Provide a valid lesson ID"});
+        }
+        const query = { id };
         const changes = request.body ?? {}
         const editableFields = ["topic", "location", "price", "space", "image", "imageAlt"]
         const fields = Object.keys(changes)
