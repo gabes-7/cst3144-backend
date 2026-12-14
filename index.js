@@ -9,6 +9,7 @@ app.use(cors({
     origin: ["http://127.0.0.1:5500", "https://gabes-7.github.io"]
 }))
 app.use(express.json())
+app.use("/images", express.static(require("node:path").join(__dirname, "images")));
 const port = process.env.PORT || 3000;
 app.get("/lessons", async function(request, response){
     try{
