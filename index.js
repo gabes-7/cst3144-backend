@@ -25,6 +25,26 @@ app.post("/orders", async function (request, response) {
         response.status(500).json({ error: "Could not save order"})
     }
 })
+app.put("/lessons/:id", async function (request,response){
+    try{
+        const database = client.db("afterSchoolStudio")
+        const query = { id:Number(request.params.id) }
+        const changes = request.body ?? {}
+        const editableFields = ["topic", "location", "price", "space", "image", "imageAlt"]
+        const fields = Object.keys(changes)
+        if (fields.length === 0 || fields.some(field => !editableFields.includes(field))) {
+            return response.status(400).json({ error: "Provide a valid lesson field"})
+        }
+        const updates = { $set: changes }
+        const result = await database.collection("lesson").updateOne(query, updates)
+        if (result.matchedCount === 0) {
+            return response.status(404).json({ error: "Lesson not found"})
+        }
+        response.json({ message: "Lesson updated"})
+    } catch (error){
+        response.status(500).json({ error: "Could not update lesson"})
+    }
+})
 require("dotenv").config({ path: "./config.env"});
 const { MongoClient } = require("mongodb");
 const client = new MongoClient(process.env.MONGODB_URI)
