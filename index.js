@@ -1,6 +1,10 @@
 const express = require("express")
 const cors = require("cors")
 const app = express();
+app.use(function (request, response, next) {
+    console.log(request.method, request.path);
+    next();
+});
 app.use(cors({
     origin: ["http://127.0.0.1:5500", "https://gabes-7.github.io"]
 }))
