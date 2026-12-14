@@ -22,8 +22,13 @@ app.get("/lessons", async function(request, response){
 });
 app.post("/orders", async function (request, response) {
     try {
+        const { name, phone, lessons } = request.body ?? {};
+        if (!name || !phone || !Array.isArray(lessons) || lessons.length === 0) {
+            return response.status(400).json({
+                error: "Provide a name, phone and at least one lesson"
+            });
+        }
         const database = client.db("afterSchoolStudio")
-        const { name, phone, lessons } = request.body
         const result = await database.collection("order").insertOne({ name, phone, lessons })
         response.status(201).json({ orderId: result.insertedId})
     } catch (error) {
@@ -52,6 +57,7 @@ app.put("/lessons/:id", async function (request,response){
 })
 require("dotenv").config({ path: "./config.env"});
 const { MongoClient } = require("mongodb");
+const { error } = require("node:console");
 const client = new MongoClient(process.env.MONGODB_URI)
 async function startServer() {
     try {
